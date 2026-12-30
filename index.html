@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal Pembinaan & Transparansi Mutu — Yayasan Raudlatussalam Harapan Umat</title>
+<style>
+  :root {
+    --primary: #065f46;
+    --primary-dark: #064e3b;
+    --primary-light: #d1fae5;
+    --secondary: #1e3a8a;
+    --accent: #b45309;
+    --accent-light: #fef3c7;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #cbd5e1;
+    --success: #15803d;
+    --warning: #b45309;
+    --radius: 12px;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 16px;
+  }
+
+  /* Topbar */
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.16);
+  }
+  .brand-area { display: flex; align-items: center; gap: 0.75rem; }
+  .menu-btn {
+    display: none;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: #fff;
+    padding: 0.45rem 0.7rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .brand-title { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; }
+  .brand-sub { font-size: 0.78rem; opacity: 0.92; display: block; }
+
+  .search-wrap { position: relative; flex: 0 1 300px; }
+  .search-wrap input {
+    width: 100%;
+    padding: 0.48rem 0.85rem 0.48rem 2.1rem;
+    border-radius: 999px;
+    border: none;
+    font-size: 0.88rem;
+    outline: none;
+    background: rgba(255,255,255,0.96);
+    color: var(--text);
+  }
+  .search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  #searchResults {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 115%;
+    width: 340px;
+    max-width: 90vw;
+    max-height: 340px;
+    overflow-y: auto;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+    z-index: 200;
+    padding: 0.5rem;
+  }
+  .search-item {
+    padding: 0.55rem 0.7rem;
+    border-radius: 8px;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .search-item:hover { background: var(--primary-light); }
+  .search-item strong { display: block; font-size: 0.88rem; color: var(--primary-dark); }
+  .search-item span { font-size: 0.8rem; color: var(--text-muted); }
+
+  /* Layout */
+  .layout { display: flex; min-height: calc(100vh - 62px); }
+  aside.sidebar {
+    width: 295px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+  }
+  .info-pill {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 10px;
+    padding: 0.75rem;
+    margin-bottom: 0.55rem;
+    font-size: 0.82rem;
+    color: var(--primary-dark);
+  }
+  .info-pill strong { display: block; font-size: 0.88rem; margin-bottom: 0.15rem; }
+
+  .nav-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.87rem;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-btn:hover { background: #f1f5f9; }
+  .nav-btn.active { background: var(--primary-light); color: var(--primary-dark); }
+  .badge-tag {
+    font-size: 0.68rem;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .nav-btn.active .badge-tag { background: var(--primary); color: #fff; }
+
+  main.content {
+    flex: 1;
+    padding: 1.5rem 2rem;
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+  .section-panel { display: none; animation: fadeIn 0.2s ease; }
+  .section-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards & Hero */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.35rem 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .hero-cover {
+    background: linear-gradient(135deg, #064e3b 0%, #065f46 52%, #1e3a8a 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 10px 25px rgba(6, 95, 70, 0.22);
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 0.25rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+  .hero-cover h1 { margin: 0 0 0.6rem; font-size: 1.6rem; line-height: 1.28; }
+  .hero-cover p { margin: 0 0 1.25rem; opacity: 0.95; max-width: 780px; }
+
+  .btn-group { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.58rem 1.05rem;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    font-weight: 600;
+    font-size: 0.89rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.1s, opacity 0.15s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-white { background: #fff; color: var(--primary-dark); }
+  .btn-amber { background: #d97706; color: #fff; }
+  .btn-blue { background: var(--secondary); color: #fff; }
+  .btn-wa { background: #16a34a; color: #fff; }
+  .btn-outline { background: transparent; border-color: var(--primary); color: var(--primary-dark); }
+  .btn-outline:hover { background: var(--primary-light); }
+
+  h2.sec-title {
+    margin-top: 0;
+    color: var(--primary-dark);
+    font-size: 1.38rem;
+    border-bottom: 2px solid var(--primary-light);
+    padding-bottom: 0.45rem;
+  }
+  h3 { color: var(--secondary); margin-top: 1.15rem; margin-bottom: 0.5rem; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 0.9rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 0.85rem; }
+
+  .stat-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+  }
+  .stat-box.amber { border-top-color: #d97706; }
+  .stat-box.blue { border-top-color: var(--secondary); }
+  .stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+  .stat-val { font-size: 1.25rem; font-weight: 800; color: var(--text); margin: 0.2rem 0; }
+  .stat-sub { font-size: 0.78rem; color: var(--primary-dark); }
+
+  .callout {
+    border-left: 4px solid var(--primary);
+    background: #ecfdf5;
+    padding: 0.95rem 1.15rem;
+    border-radius: 0 10px 10px 0;
+    margin: 0.9rem 0;
+  }
+  .callout.amber { border-left-color: #d97706; background: #fffbeb; }
+  .callout.blue { border-left-color: var(--secondary); background: #eff6ff; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 0.85rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.62rem 0.78rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--primary-dark); color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .status-pill {
+    display: inline-block;
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+  .st-lunas { background: #dcfce7; color: #166534; }
+  .st-proses { background: #fef3c7; color: #92400e; }
+  .st-rencana { background: #dbeafe; color: #1e40af; }
+
+  /* Forms */
+  .form-group { margin-bottom: 0.85rem; }
+  .form-group label { display: block; font-weight: 600; font-size: 0.89rem; margin-bottom: 0.28rem; }
+  .form-control {
+    width: 100%;
+    padding: 0.58rem 0.78rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.93rem;
+    background: #fff;
+  }
+  .form-control:focus { outline: 2px solid var(--primary-light); border-color: var(--primary); }
+
+  .admin-panel {
+    background: #f1f5f9;
+    border: 1px dashed #64748b;
+    border-radius: 10px;
+    padding: 1rem 1.15rem;
+    margin-top: 1rem;
+  }
+
+  .filter-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.85rem; }
+  .f-tab {
+    padding: 0.42rem 0.82rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f1f5f9;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.84rem;
+  }
+  .f-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .comment-item {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 0.75rem 0.95rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .sec-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 880px) {
+    .menu-btn { display: inline-block; }
+    aside.sidebar {
+      position: fixed;
+      left: -305px;
+      top: 60px;
+      bottom: 0;
+      z-index: 95;
+      transition: left 0.25s ease;
+      box-shadow: 4px 0 18px rgba(0,0,0,0.16);
+    }
+    aside.sidebar.open { left: 0; }
+    main.content { padding: 1.1rem 1rem; }
+  }
+
+  @media print {
+    header.topbar, aside.sidebar, .sec-footer, .no-print, .admin-panel { display: none !important; }
+    .section-panel { display: block !important; page-break-after: always; }
+    main.content { max-width: 100%; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-area">
+    <button class="menu-btn" id="menuToggle" aria-label="Buka Menu">☰ Menu</button>
+    <div>
+      <span class="brand-title">Yayasan Raudlatussalam Harapan Umat</span>
+      <span class="brand-sub">Portal Sosialisasi Pembinaan, Tata Kelola &amp; Peningkatan Mutu MI Raudlatussalam Tarikolot</span>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="search" id="searchInput" placeholder="Cari BOSP, honor, BMT, Tadjimalela, SKL..." aria-label="Cari informasi yayasan">
+    <div id="searchResults" role="region" aria-live="polite"></div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi Portal Yayasan">
+    <div class="info-pill">
+      <strong>🕌 Yayasan Raudlatussalam Harapan Umat</strong>
+      Unit: <strong>MI Raudlatussalam Tarikolot</strong><br>
+      <em>Transparansi • Akuntabilitas • Mutu</em>
+    </div>
+
+    <button class="nav-btn active" data-target="sec-beranda">1. Beranda &amp; Ringkasan Eksekutif <span class="badge-tag">Umum</span></button>
+    <button class="nav-btn" data-target="sec-visimisi">2. Visi-Misi Pembinaan Yayasan <span class="badge-tag">Arah</span></button>
+    <button class="nav-btn" data-target="sec-pengurus">3. Restrukturisasi Pengurus Yayasan <span class="badge-tag">Organisasi</span></button>
+    <button class="nav-btn" data-target="sec-sdm">4. Data Guru &amp; Pegawai MI <span class="badge-tag">PTK</span></button>
+    <button class="nav-btn" data-target="sec-honor">5. Update Pembayaran Honor PTK <span class="badge-tag">Kesejahteraan</span></button>
+    <button class="nav-btn" data-target="sec-keuangan">6. Update Keuangan: BOSP, Infaq &amp; Sarana <span class="badge-tag">Transparan</span></button>
+    <button class="nav-btn" data-target="sec-bmt">7. Koperasi: Baitul Madrasah wa Tamwil <span class="badge-tag">BMT</span></button>
+    <button class="nav-btn" data-target="sec-mutu">8. Rencana Mutu: SKL, TIK &amp; Ekskul <span class="badge-tag">Unggulan</span></button>
+    <button class="nav-btn" data-target="sec-aspirasi">9. Ruang Aspirasi &amp; Update Admin <span class="badge-tag">Interaktif</span></button>
+  </aside>
+
+  <main class="content">
+
+    <!-- 1. BERANDA -->
+    <section class="section-panel active" id="sec-beranda" data-title="Beranda & Ringkasan Eksekutif Yayasan">
+      <div class="hero-cover">
+        <span class="hero-tag">Tarikolot, Citeureup • Pembaruan Tata Kelola 2026/2027</span>
+        <h1>Portal Sosialisasi Pembinaan &amp; Peningkatan Mutu MI Raudlatussalam Tarikolot</h1>
+        <p>Media keterbukaan informasi <strong>Yayasan Raudlatussalam Harapan Umat</strong> untuk menghimpun sinergi pengurus, dewan guru, wali murid, dan masyarakat dalam mewujudkan tata kelola lembaga yang amanah, sejahtera, dan berprestasi.</p>
+        <div class="btn-group">
+          <button class="btn btn-white" onclick="goSection('sec-visimisi')">🧭 Visi-Misi Pembinaan</button>
+          <button class="btn btn-amber" onclick="goSection('sec-keuangan')">📊 Laporan BOSP &amp; Infaq</button>
+          <button class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.65)" onclick="goSection('sec-mutu')">🥋 Program Unggulan MI</button>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:1.25rem">
+        <div class="stat-box">
+          <div class="stat-label">Pilar Pembinaan</div>
+          <div class="stat-val">4 Bidang</div>
+          <div class="stat-sub">Kelembagaan, SDM, Keuangan, Mutu</div>
+        </div>
+        <div class="stat-box blue">
+          <div class="stat-label">Koperasi Madrasah</div>
+          <div class="stat-val">BMT</div>
+          <div class="stat-sub">Baitul Madrasah wa Tamwil</div>
+        </div>
+        <div class="stat-box amber">
+          <div class="stat-label">Program Akademik</div>
+          <div class="stat-val">SKL &amp; TIK</div>
+          <div class="stat-sub">Penguatan Lulusan &amp; Literasi Digital</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Ekskul Unggulan</div>
+          <div class="stat-val">2 Karakter</div>
+          <div class="stat-sub">Silat Tadjimalela &amp; Pramuka</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="sec-title">Peta Jalan Pembinaan Yayasan Raudlatussalam Harapan Umat</h2>
+        <p>Portal ini dirancang agar seluruh pemangku kepentingan—mulai dari Pembina, Pengurus Yayasan, Kepala Madrasah, Dewan Guru, Pegawai, hingga Komite/Wali Murid—memperoleh gambaran utuh mengenai arah kebijakan lembaga:</p>
+        <div class="grid-2">
+          <div class="callout" style="margin:0">
+            <strong>1. Pembenahan Struktur &amp; SDM</strong>
+            <p style="margin:0.3rem 0 0;font-size:0.92rem">Restrukturisasi pengurus yayasan agar lebih lincah, pendataan guru &amp; pegawai berbasis NUPTK/kompetensi, serta keterbukaan status pembayaran honor bulanan.</p>
+          </div>
+          <div class="callout blue" style="margin:0">
+            <strong>2. Akuntabilitas Keuangan &amp; Ekonomi</strong>
+            <p style="margin:0.3rem 0 0;font-size:0.92rem">Laporan berkala penerimaan dan realisasi dana <strong>BOSP</strong>, pengelolaan <strong>Infaq, LKS, Seragam</strong>, serta penguatan <strong>Koperasi Baitul Madrasah wa Tamwil (BMT)</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-footer">
+        <span></span>
+        <button class="btn btn-primary" onclick="goSection('sec-visimisi')">Lanjut: Visi-Misi Pembinaan →</button>
+      </div>
+    </section>
+
+    <!-- 2. VISI-MISI PEMBINAAN -->
+    <section class="section-panel" id="sec-visimisi" data-title="Visi-Misi Pembinaan Yayasan Raudlatussalam Harapan Umat">
+      <div class="card">
+        <h2 class="sec-title">Visi-Misi Pembinaan Yayasan Raudlatussalam Harapan Umat</h2>
+
+        <div class="callout" style="background:linear-gradient(135deg,#ecfdf5,#eff6ff);border-left-width:5px">
+          <strong style="font-size:1.05rem;color:var(--primary-dark)">🌟 Visi Pembinaan Yayasan:</strong>
+          <p style="margin:0.4rem 0 0;font-size:1.02rem;font-weight:600;color:var(--text)">“Menjadi yayasan pendidikan Islam yang amanah, profesional, dan mandiri dalam melahirkan generasi MI Raudlatussalam Tarikolot yang berakhlakul karimah, unggul dalam Standar Kompetensi Lulusan (SKL), cakap teknologi informasi, serta tangguh berkarakter.”</p>
+        </div>
+
+        <h3>Misi Strategis Pembinaan</h3>
+        <div class="grid-2">
+          <div class="stat-box">
+            <strong>1. Tata Kelola Kelembagaan Amanah</strong>
+            <p style="margin:0.35rem 0 0;font-size:0.91rem">Menata restrukturisasi pengurus yayasan dengan pembagian fungsi pembinaan, pengawasan, dan audit manajemen BOSP yang transparan dan akuntabel.</p>
+          </div>
+          <div class="stat-box blue">
+            <strong>2. Pemuliaan &amp; Kesejahteraan PTK</strong>
+            <p style="margin:0.35rem 0 0;font-size:0.91rem">Meningkatkan kompetensi akademik guru serta menjaga ketepatan waktu dan keterbukaan penyaluran honor guru dan pegawai.</p>
+          </div>
+          <div class="stat-box amber">
+            <strong>3. Kemandirian Ekonomi Madrasah (BMT)</strong>
+            <p style="margin:0.35rem 0 0;font-size:0.91rem">Mengembangkan koperasi <em>Baitul Madrasah wa Tamwil</em> sebagai penopang kesejahteraan warga madrasah dan layanan kebutuhan pendidikan (LKS, seragam, tabungan).</p>
+          </div>
+          <div class="stat-box">
+            <strong>4. Akselerasi Mutu Akademik &amp; Karakter</strong>
+            <p style="margin:0.35rem 0 0;font-size:0.91rem">Mendongkrak capaian SKL siswa, menyelenggarakan Bimbel TIK, dan membina karakter disiplin melalui Pencak Silat Tadjimalela dan Pramuka.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-footer">
+        <button class="btn btn-outline" onclick="goSection('sec-beranda')">← Sebelumnya</button>
+        <button class="btn btn-primary" onclick="goSection('sec-pengurus')">Lanjut: Restrukturisasi Pengurus →</button>
+      </div>
+    </section>
+
+    <!-- 3. RESTRUKTURISASI PENGURUS -->
+    <section class="section-panel" id="sec-pengurus" data-title="Restrukturisasi Pengurus Yayasan Raudlatussalam Harapan Umat">
+      <div class="card">
+        <h2 class="sec-title">Restrukturisasi Pengurus Yayasan Raudlatussalam Harapan Umat</h2>
+        <p>Penyegaran struktur organisasi dilakukan untuk memperjelas garis koordinasi antara organ Pembina, Pengurus Harian, Pengawas/Audit Internal, dan Pelaksana Satuan Pendidikan (MI Raudlatussalam Tarikolot):</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24%">Organ / Jabatan</th>
+                <th style="width:26%">Pejabat / Penanggung Jawab</th>
+                <th style="width:50%">Fokus Tugas &amp; Mandat Pembinaan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Dewan Pembina Yayasan</strong></td>
+                <td><strong>Sayyidal Jam'at</strong><br><small>&amp; Jajaran Dewan Pembina</small></td>
+                <td>Menetapkan arah kebijakan strategis yayasan, mengawal visi-misi pembinaan, mengesahkan restrukturisasi pengurus, serta membina peningkatan mutu MI Raudlatussalam.</td>
+              </tr>
+              <tr>
+                <td><strong>Ketua Pengurus Yayasan</strong></td>
+                <td><em>[Diisi Nama Ketua Yayasan]</em></td>
+                <td>Memimpin operasional harian yayasan, mengoordinasikan kerja sama eksternal, dan mengawal realisasi program kerja tahunan.</td>
+              </tr>
+              <tr>
+                <td><strong>Sekretaris Yayasan</strong></td>
+                <td><em>[Diisi Nama Sekretaris]</em></td>
+                <td>Mengelola tertib administrasi kelembagaan, legalitas akta/SK pengangkatan guru &amp; pegawai, serta arsip persuratan.</td>
+              </tr>
+              <tr>
+                <td><strong>Bendahara Yayasan</strong></td>
+                <td><em>[Diisi Nama Bendahara]</em></td>
+                <td>Mengelola kas yayasan, penerimaan infaq/unit usaha, serta mengawal ketepatan pencairan honor guru &amp; pegawai.</td>
+              </tr>
+              <tr>
+                <td><strong>Bidang Pengawas &amp; Audit Manajemen BOSP</strong></td>
+                <td><strong>Tim Pengawas / Auditor Internal</strong></td>
+                <td>Melakukan pendampingan dan audit internal perencanaan, penggunaan, serta pelaporan dana BOSP agar sesuai juknis Kemenag dan bebas temuan.</td>
+              </tr>
+              <tr>
+                <td><strong>Bidang Pendidikan, Sarpras &amp; BMT</strong></td>
+                <td><strong>Koordinator Bidang &amp; Pengelola BMT</strong></td>
+                <td>Menjembatani kebutuhan peningkatan mutu MI (SKL, TIK, Ekskul) serta mengawasi unit koperasi <em>Baitul Madrasah wa Tamwil</em>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout amber">
+          <strong>Catatan Sosialisasi:</strong> Nama-nama pengurus hasil restrukturisasi dapat diperbarui langsung oleh Admin Yayasan melalui panel <strong>Menu 9 (Update Data Cepat)</strong> maupun disunting pada kode sumber halaman ini sebelum diunggah ulang ke Netlify.
+        </div>
+      </div>
+
+      <div class="sec-footer">
+        <button class="btn btn-outline" onclick="goSection('sec-visimisi')">← Sebelumnya</button>
+        <button class="btn btn-primary" onclick="goSection('sec-sdm')">Lanjut: Data Guru &amp; Pegawai →</button>
+      </div>
+    </section>
+
+    <!-- 4. DATA GURU & PEGAWAI -->
+    <section class="section-panel" id="sec-sdm" data-title="Data Guru & Pegawai MI Raudlatussalam Tarikolot">
+      <div class="card">
+        <h2 class="sec-title">Direktori Guru &amp; Pegawai MI Raudlatussalam Tarikolot</h2>
+        <p>Pemetaan pendidik dan tenaga kependidikan (PTK) sebagai fondasi layanan pembelajaran dan peningkatan mutu lulusan:</p>
+
+        <div class="filter-tabs no-print" id="ptkFilterTabs">
+          <button class="f-tab active" data-role="all">Semua PTK</button>
+          <button class="f-tab" data-role="pimpinan">Pimpinan &amp; Wali Kelas</button>
+          <button class="f-tab" data-role="mapel">Guru Mapel &amp; Pembina Ekskul</button>
+          <button class="f-tab" data-role="tendik">Operator &amp; Pegawai</button>
+        </div>
+
+        <div class="table-wrap">
+          <table id="tabelPTK">
+            <thead>
+              <tr>
+                <th style="width:6%">No</th>
+                <th style="width:27%">Nama Lengkap</th>
+                <th style="width:24%">Jabatan / Tugas Utama</th>
+                <th style="width:23%">Bidang Ampu / Ekskul</th>
+                <th style="width:20%">Status Kepegawaian</th>
+              </tr>
+            </thead>
+            <tbody id="bodyPTK"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sec-footer">
+        <button class="btn btn-outline" onclick="goSection('sec-pengurus')">← Sebelumnya</button>
+        <button class="btn btn-primary" onclick="goSection('sec-honor')">Lanjut: Update Pembayaran Honor →</button>
+      </div>
+    </section>
+
+    <!-- 5. UPDATE PEMBAYARAN HONOR GURU & PEGAWAI -->
+    <section class="section-panel" id="sec-honor" data-title="Update Pembayaran Honor Guru & Pegawai">
+      <div class="card">
+        <h2 class="sec-title">Update Pembayaran Honor Guru &amp; Pegawai</h2>
+        <p>Komitmen keterbukaan manajemen yayasan dalam memantau status penyaluran honor bulanan, tunjangan tugas tambahan, serta dukungan kesejahteraan dari unit usaha madrasah:</p>
+
+        <div class="grid-3" style="margin-bottom:1rem">
+          <div class="stat-box">
+            <div class="stat-label">Periode Berjalan</div>
+            <div class="stat-val" id="periodeHonorLabel">Desember 2026</div>
+            <div class="stat-sub">Siklus Pembayaran Bulanan</div>
+          </div>
+          <div class="stat-box blue">
+            <div class="stat-label">Sumber Pembiayaan</div>
+            <div class="stat-val">BOSP + Yayasan</div>
+            <div class="stat-sub">Sesuai Juknis &amp; Kas Mandiri</div>
+          </div>
+          <div class="stat-box amber">
+            <div class="stat-label">Status Penyaluran</div>
+            <div class="stat-val" id="statusGlobalHonor">Tersalurkan</div>
+            <div class="stat-sub">Rekapitulasi Bendahara</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:22%">Bulan / Periode</th>
+                <th style="width:26%">Komponen Honor</th>
+                <th style="width:24%">Sumber Dana</th>
+                <th style="width:14%">Status</th>
+                <th style="width:14%">Tanggal Cair</th>
+              </tr>
+            </thead>
+            <tbody id="bodyHonor"></tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <strong>Prinsip Keterbukaan &amp; Privasi:</strong> Demi menjaga etika dan kenyamanan bersama, papan informasi publik menampilkan status ketepatan waktu pencairan per komponen/bulan, sementara rincian slip nominal perorangan disampaikan secara tertutup kepada masing-masing PTK oleh Bendahara.
+        </div>
+      </div>
+
+      <div class="sec-footer">
+        <button class="btn btn-outline" onclick="goSection('sec-sdm')">← Sebelumnya</button>
+        <button class="btn btn-primary" onclick="goSection('sec-keuangan')">Lanjut: Update Keuangan BOSP &amp; Infaq →</button>
+      </div>
+    </section>
+
+    <!-- 6. UPDATE PENERIMAAN KEUANGAN BOSP, INFAQ, LKS & SERAGAM -->
+    <section class="section-panel" id="sec-keuangan" data-title="Update Keuangan: BOSP, Infaq, LKS & Seragam">
+      <div class="card">
+        <h2 class="sec-title">Transparansi Penerimaan &amp; Pengelolaan Keuangan (BOSP, Infaq, LKS, Seragam)</h2>
+        <p>Ringkasan informasi pengelolaan dana pendidikan di <strong>MI Raudlatussalam Tarikolot</strong> dan <strong>Yayasan Raudlatussalam Harapan Umat</strong> sebagai bentuk pertanggungjawaban publik kepada warga madrasah dan orang tua siswa:</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:22%">Pos Keuangan</th>
+                <th style="width:26%">Sumber &amp; Status Penerimaan</th>
+                <th style="width:36%">Fokus Alokasi &amp; Realisasi Utama</th>
+                <th style="width:16%">Status Audit</th>
+              </tr>
+            </thead>
+            <tbody id="bodyKeuangan"></tbody>
+          </table>
+        </div>
+
+        <div class="grid-2" style="margin-top:1rem">
+          <div class="callout blue" style="margin:0">
+            <strong>📌 Tata Kelola Dana BOSP (Audit Manajemen)</strong>
+            <p style="margin:0.35rem 0 0;font-size:0.91rem">Setiap pembelanjaan BOSP berpedoman pada RKAM (Rencana Kerja dan Anggaran Madrasah) dengan kelengkapan bukti kwitansi, faktur pajak, dan berita acara serah terima barang/jasa yang diaudit secara berkala.</p>
+          </div>
+          <div class="callout amber" style="margin:0">
+            <strong>📌 Tata Kelola Infaq, LKS &amp; Seragam</strong>
+            <p style="margin:0.35rem 0 0;font-size:0.91rem">Pengelolaan sarana penunjang siswa (LKS, seragam harian, olahraga, dan seragam silat/pramuka) dikelola tertib melalui unit koperasi madrasah tanpa membebani wali murid.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-footer">
+        <button class="btn btn-outline" onclick="goSection('sec-honor')">← Sebelumnya</button>
+        <button class="btn btn-primary" onclick="goSection('sec-bmt')">Lanjut: Koperasi Baitul Madrasah wa Tamwil →</button>
+      </div>
+    </section>
+
+    <!-- 7. UPDATE PENGELOLAAN KOPERASI (BAITUL MADRASAH WA TAMWIL) -->
+    <section class="section-panel" id="sec-bmt" data-title="Pengelolaan Koperasi Baitul Madrasah wa Tamwil (BMT)">
+      <div class="card">
+        <h2 class="sec-title">Update Pengelolaan Koperasi: <em>Baitul Madrasah wa Tamwil</em> (BMT)</h2>
+        <p><strong>Baitul Madrasah wa Tamwil (BMT) Raudlatussalam</strong> hadir memadukan fungsi <em>Baitul Maal</em> (sosial-pendidikan) dan <em>Baitut Tamwil</em> (pengembangan usaha produktif berbasis syariah) untuk menopang kemandirian ekonomi yayasan dan kesejahteraan guru, pegawai, serta siswa.</p>
+
+        <div class="grid-3" style="margin-bottom:1rem">
+          <div class="stat-box">
+            <div class="stat-label">Unit Layanan 1</div>
+            <div class="stat-val">Waserda &amp; Atribut</div>
+            <div class="stat-sub">LKS, Seragam, ATK, &amp; Kantin Sehat</div>
+          </div>
+          <div class="stat-box blue">
+            <div class="stat-label">Unit Layanan 2</div>
+            <div class="stat-val">Tabungan Siswa &amp; PTK</div>
+            <div class="stat-sub">Edukasi Menabung &amp; Dana Pendidikan</div>
+          </div>
+          <div class="stat-box amber">
+            <div class="stat-label">Unit Layanan 3</div>
+            <div class="stat-val">Pembiayaan Mikro Syariah</div>
+            <div class="stat-sub">Dana Talangan Non-Riba bagi PTK</div>
+          </div>
+        </div>
+
+        <h3>Update Perkembangan &amp; Tata Kelola BMT</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:26%">Program / Layanan BMT</th>
+                <th style="width:44%">Deskripsi &amp; Manfaat bagi Warga Madrasah</th>
+                <th style="width:30%">Update Status Terkini</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Pengadaan LKS &amp; Seragam Terpadu</strong></td>
+                <td>Menyediakan buku pendamping (LKS), seragam batik madrasah, seragam Pramuka, dan seragam Pencak Silat Tadjimalela dengan harga terjangkau dan kualitas seragam.</td>
+                <td><span class="status-pill st-lunas">Berjalan Tertib</span><br><small>Pembukuan stok &amp; cicilan wali murid terdata rapi.</small></td>
+              </tr>
+              <tr>
+                <td><strong>2. Tabungan Pendidikan Siswa</strong></td>
+                <td>Melatih budaya gemar menabung sejak dini di MI Raudlatussalam dengan buku tabungan terverifikasi untuk kebutuhan akhir tahun ajaran.</td>
+                <td><span class="status-pill st-lunas">Aktif Tiap Pekan</span><br><small>Dikelola bersama wali kelas &amp; petugas BMT.</small></td>
+              </tr>
+              <tr>
+                <td><strong>3. Simpanan &amp; Dana Kebajikan PTK</strong></td>
+                <td>Fasilitas simpanan sukarela serta pinjaman kebajikan tanpa bunga (<em>Qardhul Hasan</em>) bagi guru dan pegawai yang membutuhkan dana darurat.</td>
+                <td><span class="status-pill st-proses">Penguatan Permodalan</span><br><small>Pembagian SHU tahunan dialokasikan untuk kesejahteraan PTK &amp; subsidi mutu.</small></td>
+              </tr>
+              <tr>
+                <td><strong>4. Kantin Sehat &amp; Halal Madrasah</strong></td>
+                <td>Menyediakan jajanan higienis bagi peserta didik sekaligus memberdayakan pelaku usaha sekitar Tarikolot.</td>
+                <td><span class="status-pill st-rencana">Penataan Standar</span><br><small>Pengawasan kebersihan &amp; pembinaan mitra kantin.</small></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sec-footer">
+        <button class="btn btn-outline" onclick="goSection('sec-keuangan')">← Sebelumnya</button>
+        <button class="btn btn-primary" onclick="goSection('sec-mutu')">Lanjut: Rencana Peningkatan Mutu MI →</button>
+      </div>
+    </section>
+
+    <!-- 8. RENCANA PENINGKATAN MUTU MI RAUDLATUSSALAM TARIKOLOT -->
+    <section class="section-panel" id="sec-mutu" data-title="Rencana Peningkatan Mutu MI Raudlatussalam Tarikolot: SKL, Bimbel TIK, Tadjimalela & Pramuka">
+      <div class="card">
+        <h2 class="sec-title">Peta Jalan Peningkatan Mutu MI Raudlatussalam Tarikolot</h2>
+        <p>Untuk memberikan pencerahan kepada orang tua siswa dan masyarakat luas, Yayasan bersama Kepala Madrasah dan Dewan Guru memfokuskan peningkatan mutu pada <strong>empat pilar unggulan</strong>:</p>
+
+        <div class="grid-2">
+          <!-- Pilar 1: SKL -->
+          <div class="callout" style="margin:0">
+            <h3 style="margin-top:0;color:var(--primary-dark)">🎓 1. Peningkatan Standar Kompetensi Lulusan (SKL)</h3>
+            <ul style="margin:0;padding-left:1.2rem;font-size:0.92rem">
+              <li><strong>Target Akademik &amp; Literasi-Numerasi:</strong> Pemetaan capaian belajar sejak kelas IV–VI untuk mempersiapkan Asesmen Madrasah (AM) dengan nilai di atas standar KKM.</li>
+              <li><strong>Target Keagamaan (Ciri Khas MI):</strong> Lulusan ditargetkan fasih membaca Al-Qur'an sesuai tajwid, hafal Juz 30 &amp; surat pilihan, tertib praktik ibadah shalat, serta berakhlak santun kepada orang tua dan guru.</li>
+              <li><strong>Klinik Belajar &amp; Pendampingan:</strong> Jam tambahan pemantapan materi inti dan evaluasi berkala bersama wali murid.</li>
+            </ul>
+          </div>
+
+          <!-- Pilar 2: Bimbel TIK -->
+          <div class="callout blue" style="margin:0">
+            <h3 style="margin-top:0;color:var(--secondary)">💻 2. Bimbel TIK &amp; Kesiapan Digital Siswa</h3>
+            <ul style="margin:0;padding-left:1.2rem;font-size:0.92rem">
+              <li><strong>Pengenalan Perangkat &amp; Aplikasi Dasar:</strong> Siswa dilatih mengoperasikan komputer/laptop, mengetik rapi, serta mengenal pengolahan dokumen dan presentasi sederhana.</li>
+              <li><strong>Kesiapan Asesmen Berbasis Komputer (ANBK/CBT):</strong> Membiasakan siswa mengerjakan soal digital secara mandiri agar percaya diri menghadapi ujian berbasis teknologi.</li>
+              <li><strong>Literasi Digital &amp; Adab Internet:</strong> Edukasi penggunaan gawai yang sehat, aman, dan bermanfaat sesuai nilai Islam.</li>
+            </ul>
+          </div>
+
+          <!-- Pilar 3: Pencak Silat Tadjimalela -->
+          <div class="callout amber" style="margin:0">
+            <h3 style="margin-top:0;color:#92400e">🥋 3. Ekskul Unggulan: Pencak Silat Tadjimalela</h3>
+            <ul style="margin:0;padding-left:1.2rem;font-size:0.92rem">
+              <li><strong>Pelestarian Seni Bela Diri Nusantara:</strong> Membina fisik yang sehat, tangkas, dan percaya diri melalui perguruan Pencak Silat Tadjimalela di bawah bimbingan pelatih berlisensi.</li>
+              <li><strong>Pembentukan Mental Ksatria &amp; Sportivitas:</strong> Menanamkan sikap rendah hati, pengendalian diri, hormat kepada guru, dan anti-perundungan (<em>anti-bullying</em>).</li>
+              <li><strong>Penyiapan Kontingen Prestasi:</strong> Mengikutsertakan siswa berbakat pada kejuaraan tingkat kecamatan, kabupaten, maupun ajang Porseni Madrasah.</li>
+            </ul>
+          </div>
+
+          <!-- Pilar 4: Pramuka -->
+          <div class="callout" style="margin:0;background:#f0fdf4">
+            <h3 style="margin-top:0;color:var(--primary-dark)">⚜️ 4. Ekskul Unggulan: Gerakan Pramuka</h3>
+            <ul style="margin:0;padding-left:1.2rem;font-size:0.92rem">
+              <li><strong>Kemandirian &amp; Kepemimpinan:</strong> Melatih kerja sama regu, kedisiplinan waktu, baris-berbaris, tali-temali, dan kecakapan hidup (<em>life skills</em>) di alam terbuka.</li>
+              <li><strong>Pengamalan Dasa Darma &amp; Tri Satya:</strong> Menyelaraskan nilai kepanduan dengan akhlak Islami dan kepedulian sosial terhadap lingkungan sekitar Tarikolot.</li>
+              <li><strong>Ajang Prestasi &amp; Perkemahan:</strong> Partisipasi aktif dalam Jambore Ranting, Lomba Tingkat (LT), dan Perkemahan Sabtu-Minggu (Persami) madrasah.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Matriks Target Indikator Mutu Tahun Pelajaran 2026/2027</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24%">Program Unggulan</th>
+                <th style="width:26%">Sasaran Peserta</th>
+                <th style="width:32%">Indikator Keberhasilan</th>
+                <th style="width:18%">Dukungan Yayasan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Penguatan SKL</strong></td>
+                <td>Seluruh Siswa (Fokus Kelas VI)</td>
+                <td>100% lulus dengan capaian tahfidz &amp; nilai ujian meningkat</td>
+                <td>BOSP &amp; Subsidi Pembinaan</td>
+              </tr>
+              <tr>
+                <td><strong>Bimbel TIK</strong></td>
+                <td>Siswa Kelas IV – VI</td>
+                <td>Mampu mengoperasikan komputer dasar &amp; siap ANBK/CBT</td>
+                <td>Pengadaan Lab/Perangkat TIK</td>
+              </tr>
+              <tr>
+                <td><strong>Silat Tadjimalela</strong></td>
+                <td>Siswa Kelas I – VI (Minat Bakat)</td>
+                <td>Latihan rutin pekanan, kenaikan sabuk, &amp; delegasi kejuaraan</td>
+                <td>Honor Pelatih &amp; Seragam BMT</td>
+              </tr>
+              <tr>
+                <td><strong>Pramuka Unggulan</strong></td>
+                <td>Siaga (Kls I–III) &amp; Penggalang (Kls IV–VI)</td>
+                <td>Latihan rutin, pelantikan SKU/TKK, &amp; kontingen Kwarran</td>
+                <td>Sarana Latihan &amp; Kegiatan</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sec-footer">
+        <button class="btn btn-outline" onclick="goSection('sec-bmt')">← Sebelumnya</button>
+        <button class="btn btn-primary" onclick="goSection('sec-aspirasi')">Lanjut: Ruang Aspirasi &amp; Update Admin →</button>
+      </div>
+    </section>
+
+    <!-- 9. RUANG ASPIRASI PEMIRSA & PANEL UPDATE ADMIN -->
+    <section class="section-panel" id="sec-aspirasi" data-title="Ruang Aspirasi Pemirsa & Panel Update Data Yayasan">
+      <div class="card">
+        <h2 class="sec-title">💬 Ruang Aspirasi, Dukungan &amp; Pertanyaan Pemirsa</h2>
+        <p>Wali murid, pengurus, dewan guru, alumni, dan masyarakat dipersilakan menyampaikan dukungan, masukan peningkatan mutu <strong>MI Raudlatussalam Tarikolot</strong>, atau pertanyaan seputar BMT dan pendaftaran siswa baru langsung ke WhatsApp Yayasan.</p>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="aspNama">Nama Lengkap &amp; Status (Wali Murid / Guru / Masyarakat):</label>
+            <input type="text" id="aspNama" class="form-control" placeholder="Contoh: Ibu Siti (Wali Murid Kelas 4)">
+          </div>
+          <div class="form-group">
+            <label for="aspTopik">Bidang Aspirasi:</label>
+            <select id="aspTopik" class="form-control">
+              <option value="Peningkatan SKL & Bimbel TIK">Peningkatan SKL &amp; Bimbel TIK</option>
+              <option value="Ekskul Silat Tadjimalela & Pramuka">Ekskul Silat Tadjimalela &amp; Pramuka</option>
+              <option value="Transparansi BOSP, Infaq & Keuangan">Transparansi BOSP, Infaq &amp; Keuangan</option>
+              <option value="Layanan Koperasi BMT (LKS/Seragam/Tabungan)">Layanan Koperasi BMT (LKS/Seragam/Tabungan)</option>
+              <option value="Dukungan & Saran untuk Yayasan">Dukungan &amp; Saran untuk Yayasan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="aspPesan">Pesan / Usulan / Dukungan Anda:</label>
+          <textarea id="aspPesan" class="form-control" rows="3" placeholder="Tuliskan harapan atau masukan Anda untuk kemajuan Yayasan Raudlatussalam Harapan Umat..."></textarea>
+        </div>
+
+        <div class="btn-group no-print">
+          <button class="btn btn-wa" onclick="kirimAspirasiWA()">📲 Kirim Aspirasi ke WhatsApp</button>
+          <button class="btn btn-primary" onclick="simpanAspirasiLokal()">💾 Simpan di Papan Aspirasi</button>
+        </div>
+        <p id="statusAspirasi" style="font-size:0.88rem;color:var(--success);font-weight:600;margin:0.55rem 0 0"></p>
+
+        <div id="listAspirasi" style="margin-top:1rem"></div>
+      </div>
+
+      <!-- PANEL UPDATE DATA CEPAT (ADMIN YAYASAN) -->
+      <div class="card no-print">
+        <h2 class="sec-title">⚙️ Panel Pembaruan Data Cepat (Khusus Pengurus / Operator)</h2>
+        <p style="font-size:0.9rem;color:var(--text-muted)">Gunakan formulir di bawah ini untuk menambah data guru/pegawai baru atau memperbarui status pencairan honor bulanan secara instan di tampilan perangkat ini (untuk publikasi permanen ke semua pengunjung Netlify, data dapat disalin ke kode HTML utama).</p>
+
+        <div class="admin-panel">
+          <h3 style="margin-top:0">A. Tambah Data Guru / Pegawai Baru</h3>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Nama Lengkap &amp; Gelar:</label>
+              <input type="text" id="newPtkNama" class="form-control" placeholder="Contoh: Ahmad Fauzi, S.Pd.">
+            </div>
+            <div class="form-group">
+              <label>Jabatan / Tugas:</label>
+              <input type="text" id="newPtkJabatan" class="form-control" placeholder="Contoh: Wali Kelas V / Pembina Pramuka">
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label>Bidang Ampu / Ekskul:</label>
+              <input type="text" id="newPtkBidang" class="form-control" placeholder="Contoh: Matematika & Bimbel TIK">
+            </div>
+            <div class="form-group">
+              <label>Kategori Filter:</label>
+              <select id="newPtkRole" class="form-control">
+                <option value="pimpinan">Pimpinan &amp; Wali Kelas</option>
+                <option value="mapel">Guru Mapel &amp; Pembina Ekskul</option>
+                <option value="tendik">Operator &amp; Pegawai</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Status Kepegawaian:</label>
+              <input type="text" id="newPtkStatus" class="form-control" placeholder="Contoh: GTY / Aktif">
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="tambahPTK()">➕ Tambahkan ke Tabel PTK</button>
+
+          <hr style="margin:1.25rem 0;border:none;border-top:1px solid #cbd5e1">
+
+          <h3 style="margin-top:0">B. Tambah Update Pencairan Honor Bulanan</h3>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Bulan / Periode:</label>
+              <input type="text" id="newHonBulan" class="form-control" placeholder="Contoh: Januari 2027">
+            </div>
+            <div class="form-group">
+              <label>Komponen Honor:</label>
+              <input type="text" id="newHonKomp" class="form-control" placeholder="Contoh: Honor Pokok Guru, Pegawai & Pelatih Ekskul">
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label>Sumber Dana:</label>
+              <input type="text" id="newHonSumber" class="form-control" placeholder="Contoh: BOSP & Kas Yayasan">
+            </div>
+            <div class="form-group">
+              <label>Status:</label>
+              <select id="newHonStatus" class="form-control">
+                <option value="Tersalurkan">Tersalurkan</option>
+                <option value="Proses Verifikasi">Proses Verifikasi</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tanggal Cair:</label>
+              <input type="text" id="newHonTgl" class="form-control" placeholder="Contoh: 28 Jan 2027">
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-blue" onclick="tambahHonor()">➕ Update Tabel Honor</button>
+            <button class="btn btn-outline" onclick="resetDataYayasan()">Reset Data Tambahan Lokal</button>
+          </div>
+          <p id="statusAdmin" style="font-size:0.86rem;color:var(--success);font-weight:600;margin:0.5rem 0 0"></p>
+        </div>
+      </div>
+
+      <div class="card" style="text-align:right;background:#f8fafc">
+        <p style="margin:0;font-size:0.95rem">Tarikolot, Citeureup — 30 Desember 2026<br>Pembina Yayasan Raudlatussalam Harapan Umat,</p>
+        <p style="margin:1.7rem 0 0;font-weight:700;font-size:1.05rem;color:var(--primary-dark)">Sayyidal Jam'at</p>
+      </div>
+
+      <div class="sec-footer">
+        <button class="btn btn-outline" onclick="goSection('sec-mutu')">← Sebelumnya</button>
+        <button class="btn btn-primary" onclick="goSection('sec-beranda')">↑ Kembali ke Beranda</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  const sections = document.querySelectorAll(".section-panel");
+  const navBtns = document.querySelectorAll(".nav-btn");
+
+  function goSection(id) {
+    sections.forEach(s => s.classList.toggle("active", s.id === id));
+    navBtns.forEach(b => b.classList.toggle("active", b.dataset.target === id));
+    document.getElementById("sidebar").classList.remove("open");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  navBtns.forEach(btn => btn.addEventListener("click", () => goSection(btn.dataset.target)));
+  document.getElementById("menuToggle").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("open");
+  });
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  // Pencarian
+  const searchInput = document.getElementById("searchInput");
+  const searchResults = document.getElementById("searchResults");
+  searchInput.addEventListener("input", () => {
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q) { searchResults.style.display = "none"; return; }
+    const hits = [];
+    sections.forEach(sec => {
+      const txt = sec.innerText;
+      const idx = txt.toLowerCase().indexOf(q);
+      if (idx !== -1) {
+        const snippet = txt.substring(Math.max(0, idx - 35), Math.min(txt.length, idx + 85)).replace(/\s+/g, " ");
+        hits.push({ id: sec.id, title: sec.dataset.title, snippet });
+      }
+    });
+    searchResults.innerHTML = hits.length
+      ? hits.map(h => `<div class="search-item" onclick="goSection('${h.id}');searchResults.style.display='none';"><strong>${h.title}</strong><span>...${h.snippet}...</span></div>`).join("")
+      : `<div class="search-item"><span>Tidak ditemukan hasil untuk "${escapeHtml(q)}".</span></div>`;
+    searchResults.style.display = "block";
+  });
+
+  // Data Default PTK
+  const defaultPTK = [
+    { nama: "Kepala Madrasah MI Raudlatussalam", jabatan: "Kepala Madrasah", bidang: "Manajemen Akademik & Penguatan SKL", role: "pimpinan", status: "GTY / Aktif" },
+    { nama: "Sayyidal Jam'at", jabatan: "Pembina Yayasan & Guru Mapel", bidang: "Pembinaan Mutu, Audit BOSP & Literasi", role: "pimpinan", status: "Pembina / Aktif" },
+    { nama: "Wali Kelas I – III (Kelas Rendah)", jabatan: "Guru Kelas", bidang: "Calistung, Tahfidz Dasar & Pramuka Siaga", role: "pimpinan", status: "GTY / Aktif" },
+    { nama: "Wali Kelas IV – VI (Kelas Tinggi)", jabatan: "Guru Kelas", bidang: "Pemantapan SKL, Numerasi & Pramuka Penggalang", role: "pimpinan", status: "GTY / Aktif" },
+    { nama: "Guru Pendidikan Agama Islam & Al-Qur'an", jabatan: "Guru Rumpun PAI", bidang: "Tahfidz Juz 30, Fiqih Ibadah & Akhlak", role: "mapel", status: "GTY / Aktif" },
+    { nama: "Instruktur Bimbel TIK", jabatan: "Koordinator Literasi Digital", bidang: "Bimbel Komputer Dasar & Simulasi ANBK/CBT", role: "mapel", status: "Tim Program" },
+    { nama: "Pelatih Pencak Silat Tadjimalela", jabatan: "Pembina Ekskul Unggulan", bidang: "Seni Bela Diri Tadjimalela & Pembinaan Mental", role: "mapel", status: "Pelatih Mitra" },
+    { nama: "Pembina Gerakan Pramuka", jabatan: "Pembina Ekskul Unggulan", bidang: "Kepramukaan Siaga & Penggalang", role: "mapel", status: "Pembina Gugus" },
+    { nama: "Operator Madrasah & Bendahara", jabatan: "Tenaga Kependidikan", bidang: "EMIS, Simpatika, RKAM/BOSP & Tata Usaha", role: "tendik", status: "PTY / Aktif" },
+    { nama: "Penjaga & Kebersihan Madrasah", jabatan: "Tenaga Layanan Khusus", bidang: "Keamanan, Kebersihan & Kenyamanan Lingkungan", role: "tendik", status: "PTY / Aktif" }
+  ];
+
+  let currentPtkFilter = "all";
+  document.querySelectorAll("#ptkFilterTabs .f-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll("#ptkFilterTabs .f-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      currentPtkFilter = tab.dataset.role;
+      renderPTK();
+    });
+  });
+
+  function renderPTK() {
+    let extra = [];
+    try { extra = JSON.parse(localStorage.getItem("yrhu_ptk_v1") || "[]"); } catch(e) {}
+    const all = [...defaultPTK, ...extra];
+    const filtered = all.filter(p => currentPtkFilter === "all" || p.role === currentPtkFilter);
+    document.getElementById("bodyPTK").innerHTML = filtered.map((p, i) => `
+      <tr>
+        <td style="text-align:center">${i + 1}</td>
+        <td><strong>${escapeHtml(p.nama)}</strong></td>
+        <td>${escapeHtml(p.jabatan)}</td>
+        <td>${escapeHtml(p.bidang)}</td>
+        <td><span class="status-pill st-lunas">${escapeHtml(p.status)}</span></td>
+      </tr>
+    `).join("");
+  }
+
+  function tambahPTK() {
+    const nama = document.getElementById("newPtkNama").value.trim();
+    const jabatan = document.getElementById("newPtkJabatan").value.trim();
+    const bidang = document.getElementById("newPtkBidang").value.trim();
+    const role = document.getElementById("newPtkRole").value;
+    const status = document.getElementById("newPtkStatus").value.trim() || "Aktif";
+    const st = document.getElementById("statusAdmin");
+    if (!nama || !jabatan) {
+      st.style.color = "#b91c1c";
+      st.textContent = "Isi minimal Nama Lengkap dan Jabatan PTK.";
+      return;
+    }
+    let extra = [];
+    try { extra = JSON.parse(localStorage.getItem("yrhu_ptk_v1") || "[]"); } catch(e) {}
+    extra.push({ nama, jabatan, bidang: bidang || "-", role, status });
+    try { localStorage.setItem("yrhu_ptk_v1", JSON.stringify(extra)); } catch(e) {}
+    document.getElementById("newPtkNama").value = "";
+    document.getElementById("newPtkJabatan").value = "";
+    document.getElementById("newPtkBidang").value = "";
+    st.style.color = "#15803d";
+    st.textContent = "✓ Data PTK berhasil ditambahkan ke Menu 4.";
+    renderPTK();
+  }
+
+  // Data Default Honor
+  const defaultHonor = [
+    { bulan: "Oktober 2026", komp: "Honor Pokok Guru & Tenaga Kependidikan", sumber: "Dana BOSP & Subsidi Yayasan", status: "Tersalurkan", tgl: "Tuntas" },
+    { bulan: "November 2026", komp: "Honor Pokok PTK & Pelatih Ekskul (Tadjimalela/Pramuka)", sumber: "Dana BOSP & Kas Mandiri", status: "Tersalurkan", tgl: "Tuntas" },
+    { bulan: "Desember 2026", komp: "Honor Bulanan PTK & Insentif Akhir Semester Ganjil", sumber: "Dana BOSP & Unit Usaha BMT", status: "Tersalurkan", tgl: "Tuntas" }
+  ];
+
+  function renderHonor() {
+    let extra = [];
+    try { extra = JSON.parse(localStorage.getItem("yrhu_honor_v1") || "[]"); } catch(e) {}
+    const all = [...extra, ...defaultHonor];
+    if (all.length) {
+      document.getElementById("periodeHonorLabel").textContent = all[0].bulan;
+      document.getElementById("statusGlobalHonor").textContent = all[0].status;
+    }
+    document.getElementById("bodyHonor").innerHTML = all.map(h => {
+      const cls = h.status === "Tersalurkan" ? "st-lunas" : "st-proses";
+      return `
+        <tr>
+          <td><strong>${escapeHtml(h.bulan)}</strong></td>
+          <td>${escapeHtml(h.komp)}</td>
+          <td>${escapeHtml(h.sumber)}</td>
+          <td><span class="status-pill ${cls}">${escapeHtml(h.status)}</span></td>
+          <td>${escapeHtml(h.tgl)}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function tambahHonor() {
+    const bulan = document.getElementById("newHonBulan").value.trim();
+    const komp = document.getElementById("newHonKomp").value.trim();
+    const sumber = document.getElementById("newHonSumber").value.trim() || "BOSP & Kas Yayasan";
+    const status = document.getElementById("newHonStatus").value;
+    const tgl = document.getElementById("newHonTgl").value.trim() || "-";
+    const st = document.getElementById("statusAdmin");
+    if (!bulan || !komp) {
+      st.style.color = "#b91c1c";
+      st.textContent = "Isi minimal Periode Bulan dan Komponen Honor.";
+      return;
+    }
+    let extra = [];
+    try { extra = JSON.parse(localStorage.getItem("yrhu_honor_v1") || "[]"); } catch(e) {}
+    extra.unshift({ bulan, komp, sumber, status, tgl });
+    try { localStorage.setItem("yrhu_honor_v1", JSON.stringify(extra)); } catch(e) {}
+    document.getElementById("newHonBulan").value = "";
+    document.getElementById("newHonKomp").value = "";
+    st.style.color = "#15803d";
+    st.textContent = "✓ Status honor berhasil diperbarui pada Menu 5.";
+    renderHonor();
+  }
+
+  // Data Keuangan BOSP, Infaq, LKS, Seragam
+  const dataKeuangan = [
+    {
+      pos: "Dana BOSP Madrasah",
+      sumber: "Kementerian Agama RI (Tahap I & II)",
+      alokasi: "Pengembangan perpustakaan/bahan ajar, pelaksanaan evaluasi belajar (ANBK/AM), pemeliharaan sarpras ringan, langganan daya/internet, serta honor guru non-ASN sesuai juknis.",
+      audit: "Teraudit Internal"
+    },
+    {
+      pos: "Infaq & Shadaqah Pendidikan",
+      sumber: "Partisipasi Sukarela Wali Murid & Donatur Yayasan",
+      alokasi: "Subsidi silang siswa yatim/dhuafa, dukungan kegiatan keagamaan (PHBI/pesantren kilat), serta penambah kesejahteraan guru dan pegawai.",
+      audit: "Terbuka & Tercatat"
+    },
+    {
+      pos: "Pengelolaan LKS / Buku Pendamping",
+      sumber: "Koordinasi Wali Murid via Koperasi BMT",
+      alokasi: "Pengadaan modul latihan soal penunjang peningkatan SKL dan literasi-numerasi siswa per semester.",
+      audit: "Dikelola BMT"
+    },
+    {
+      pos: "Pengelolaan Seragam & Atribut",
+      sumber: "Layanan Koperasi BMT Raudlatussalam",
+      alokasi: "Seragam khas batik madrasah, seragam olahraga, atribut Pramuka, dan seragam Pencak Silat Tadjimalela dengan skema pembayaran ringan/bertahap.",
+      audit: "Dikelola BMT"
+    }
+  ];
+
+  document.getElementById("bodyKeuangan").innerHTML = dataKeuangan.map(k => `
+    <tr>
+      <td><strong>${escapeHtml(k.pos)}</strong></td>
+      <td>${escapeHtml(k.sumber)}</td>
+      <td>${escapeHtml(k.alokasi)}</td>
+      <td><span class="status-pill st-lunas">${escapeHtml(k.audit)}</span></td>
+    </tr>
+  `).join("");
+
+  // Aspirasi Pemirsa
+  function simpanAspirasiLokal() {
+    const nama = document.getElementById("aspNama").value.trim() || "Pemirsa / Wali Murid";
+    const topik = document.getElementById("aspTopik").value;
+    const pesan = document.getElementById("aspPesan").value.trim();
+    const st = document.getElementById("statusAspirasi");
+    if (!pesan) {
+      st.style.color = "#b91c1c";
+      st.textContent = "Silakan tuliskan pesan atau masukan Anda terlebih dahulu.";
+      return;
+    }
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem("yrhu_aspirasi_v1") || "[]"); } catch(e) {}
+    const waktu = new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+    list.unshift({ nama, topik, pesan, waktu });
+    try { localStorage.setItem("yrhu_aspirasi_v1", JSON.stringify(list)); } catch(e) {}
+    document.getElementById("aspPesan").value = "";
+    st.style.color = "#15803d";
+    st.textContent = "✓ Aspirasi Anda tercatat di papan halaman ini.";
+    renderAspirasi();
+  }
+
+  function kirimAspirasiWA() {
+    const nama = document.getElementById("aspNama").value.trim() || "Pemirsa / Wali Murid";
+    const topik = document.getElementById("aspTopik").value;
+    const pesan = document.getElementById("aspPesan").value.trim();
+    const st = document.getElementById("statusAspirasi");
+    if (!pesan) {
+      st.style.color = "#b91c1c";
+      st.textContent = "Silakan tuliskan pesan atau masukan Anda terlebih dahulu.";
+      return;
+    }
+    simpanAspirasiLokal();
+    const teks = `*Aspirasi Portal Yayasan Raudlatussalam Harapan Umat*
+• *Pengirim:* ${nama}
+• *Bidang:* ${topik}
+• *Pesan/Masukan:* ${pesan}`;
+    window.open("https://wa.me/?text=" + encodeURIComponent(teks), "_blank");
+  }
+
+  function renderAspirasi() {
+    const box = document.getElementById("listAspirasi");
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem("yrhu_aspirasi_v1") || "[]"); } catch(e) {}
+    if (!list.length) {
+      box.innerHTML = `<p style="color:var(--text-muted);font-size:0.9rem;margin:0">Belum ada catatan aspirasi tersimpan di perangkat ini.</p>`;
+      return;
+    }
+    box.innerHTML = list.map(item => `
+      <div class="comment-item">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;font-size:0.84rem;margin-bottom:0.25rem">
+          <strong>${escapeHtml(item.nama)}</strong>
+          <span><span class="status-pill st-rencana">${escapeHtml(item.topik)}</span> • <small style="color:var(--text-muted)">${escapeHtml(item.waktu)}</small></span>
+        </div>
+        <div style="font-size:0.93rem">${escapeHtml(item.pesan)}</div>
+      </div>
+    `).join("");
+  }
+
+  function resetDataYayasan() {
+    if (!confirm("Hapus seluruh data tambahan PTK, honor, dan aspirasi yang tersimpan di browser ini?")) return;
+    try {
+      localStorage.removeItem("yrhu_ptk_v1");
+      localStorage.removeItem("yrhu_honor_v1");
+      localStorage.removeItem("yrhu_aspirasi_v1");
+    } catch(e) {}
+    renderPTK();
+    renderHonor();
+    renderAspirasi();
+  }
+
+  renderPTK();
+  renderHonor();
+  renderAspirasi();
+</script>
+</body>
+</html>
